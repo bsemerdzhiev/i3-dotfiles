@@ -28,11 +28,9 @@ exec --no-startup-id dex --autostart --environment i3
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
-
-# NetworkManager is the most popular way to manage wireless networks, and
-# nm-applet provides a desktop-environment-independent system tray GUI.
-exec --no-startup-id nm-applet
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -i ~/Pictures/lockscreen.png
+# Lock the screen ($mod + Alt + l)
+bindsym $mod+Mod1+l exec --no-startup-id i3lock -i ~/Pictures/lockscreen.png
 
 # Use pactl to adjust volume in PulseAudio/PipeWire.
 set $refresh_i3status killall -SIGUSR1 i3status
@@ -176,13 +174,10 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-exec --no-startup-id xrandr \
-  --output DP-2 --auto --pos 0x0 \
-  --output HDMI-1-0 --auto --primary --right-of DP-2 \
-  --output eDP-1 --auto --right-of HDMI-1-0
+exec --no-startup-id sh ~/Documents/i3-dotfiles/monitor-layout.sh
 
 # Assign workspaces to monitors
-workspace 1 output DP-2
+workspace 1 output DP-1 DP-2 DP-3
 workspace 2 output HDMI-1-0
 workspace 3 output eDP-1
 
@@ -204,6 +199,9 @@ exec --no-startup-id xset s off
 exec --no-startup-id xset -dpms
 exec --no-startup-id xset s noblank
 
+# network manager
+exec --no-startup-id nm-applet
+
 # Sets the wallpaper 
 #exec --no-startup-id xwallpaper \
 #  --output eDP-1 --zoom ~/Pictures/Moonlit Snowy Cabin Retreat.png \
@@ -218,6 +216,9 @@ bindsym $mod+Shift+s exec maim -s | xclip -selection clipboard -t image/png
 
 # Starts warpd (to move the mouse cursor)
 bindsym $mod+m exec --no-startup-id warpd --hint
+
+# Toggle Caps Lock <-> Escape swap ($mod + ` / ~ key; keycode 49 so it works on both us and bg layouts)
+bindcode $mod+49 exec --no-startup-id ~/Documents/scripts/swap-caps-esc.sh | xargs -0 notify-send "Keyboard"
 
 # Start i3bar
 bar {
@@ -234,3 +235,6 @@ bar {
         urgent_workspace   #f38ba8 #f38ba8 #1e1e2e
     }
 }
+
+# Desktop notifications
+exec --no-startup-id dunst
